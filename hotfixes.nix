@@ -34,7 +34,8 @@
     "nvme_core.default_ps_max_latency_us=0"
   ];
   boot.initrd.kernelModules = [];
-  boot.initrd.systemd.enable = true;
+  #Removed in 26.11
+  #boot.initrd.systemd.enable = true;
 
   #backlight
   services.udev.packages = [ pkgs.brightnessctl ]; # uses video over udev rules

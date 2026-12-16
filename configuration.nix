@@ -14,7 +14,11 @@
   nix.settings.extra-experimental-features = [ "nix-command" "flakes" ];
 
   # Why isn't this enabled by default
-  nixpkgs.config.allowUnfree = true;
+  nixpkgs.config = {
+    allowUnfree = true;
+    #cudaSupport = true;
+    #cudaCapabilities = [ "12.0" ];
+  };
   
   swapDevices = [
     {
@@ -46,9 +50,11 @@
   # Use the systemd-boot EFI boot loader
   # boot.loader.systemd-boot.enable = true;
 
+  #TODO: Move to boot.nix
   boot.loader.efi.canTouchEfiVariables = true;
   # Use GRUB, autodetect other bootable media
   boot.loader.grub.efiInstallAsRemovable = false;
+  boot.loader.grub.configurationLimit = 10;
   boot.loader.grub = {
     enable = true;
     useOSProber = true;
@@ -106,7 +112,14 @@
   # services.libinput.enable = true;
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
-  nix.settings.trusted-users = [ "root" "@wheel" ];
+  nix.settings = {
+    trusted-users = [ "root" "@wheel" ];
+    extra-substituters = [ "https://cache.nixos-cuda.org" ];
+    extra-trusted-public-keys = [ "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=" ];
+    max-jobs = 2;
+    cores = 8; 
+  };
+
   users.users.merlin = {
     isNormalUser = true;
     extraGroups = [ "wheel" "video" "docker" ]; # wheel = Enable ‘sudo’ for the user, video = enable display setting manipulation, docker to run containers !!!ROOTFUL!!!
@@ -133,7 +146,8 @@
       bespokesynth
       qdirstat
       opencode # Muh agents
-      pdf4qt # pdf editor
+      #pdf4qt # pdf editor # TODO uncomment when fixed
+      pkgsCuda.comfyui
     ];
   };
   
@@ -228,10 +242,12 @@
   ];
 
   #TODO: Move to shell .nix file
+  #TODO: tinker with fastcomfyui
   environment.interactiveShellInit = ''
     alias update='~/Scripts/nix_update.sh';
-    alias comfyui='nix run github:utensils/comfyui-nix#cuda -- --fast-disk --use-sage-attention --enable-manager --cuda-malloc';
+    alias comfyuiflake='nix run github:utensils/comfyui-nix#cuda -- --fast-disk --use-sage-attention --enable-manager --cuda-malloc';
     alias scode='sudo -E code --no-sandbox --user-data-dir /root/.vscode-root';
+    alias fastcomfy='comfyui --fast-disk --use-sage-attention --lowvram';
   '';
 
   # Some programs need SUID wrappers, can be configured further or are
@@ -262,7 +278,16 @@
     konsole
     elisa
     ark
+    merkuro
   ];
+  # Gets more complicated to remove things like this every update...
+  programs.kde-pim = {
+    merkuro = false;
+    kmail = false;
+    kontact = false;
+  };
+
+  zramSwap.enable = true;
 
   services.ollama = {
     enable = true;

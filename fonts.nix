@@ -1,7 +1,6 @@
 { config, pkgs, ... }:
 {
   fonts.fontDir.enable = true;
-  
   fonts.packages = with pkgs; [
     minecraftia
     unifont
@@ -13,5 +12,6 @@
     dejavu_fonts
     freefont_ttf
     font-awesome
+    (google-fonts.override { fonts = [ "Kavoon" "Merriweather" ]; })
   ];
 }
