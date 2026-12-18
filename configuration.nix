@@ -132,8 +132,7 @@
       proton-vpn
       libreoffice
       #brave # For things that need a chromium browser # removed due to lack of maintenance
-      godot-mono #TODO: Update manually when new versions come out
-      unityhub
+      godot-mono
       # Games
       rogue
       nethack
@@ -147,7 +146,10 @@
       qdirstat
       opencode # Muh agents
       #pdf4qt # pdf editor # TODO uncomment when fixed
-      pkgsCuda.comfyui
+      # ComfyUI with SageAttention added to its Python environment
+      (pkgsCuda.comfyui.override {
+        extraPackages = ps: [ (ps.callPackage ./sageattention.nix { }) ];
+      })
     ];
   };
   
@@ -197,8 +199,8 @@
     # Applications
     btop
     cmatrix
-    jetbrains.idea
-    jetbrains.webstorm
+    intellij-idea
+    webstorm
     qbittorrent
     vim
     obsidian
@@ -318,4 +320,3 @@
   system.stateVersion = "25.11";
 
 }
-
